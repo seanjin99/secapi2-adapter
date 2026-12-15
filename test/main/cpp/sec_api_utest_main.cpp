@@ -230,7 +230,10 @@ void runKeyTests(SuiteCtx* suite) { // NOLINT
 #if ENABLE_SOC_PROVISION_WIDEVINE
     RUN_TEST(suite, testKeyProvisionSocKeepsExportedAndRaw())
     RUN_TEST(suite, testKeyProvisionSocRawWriteFailure())
+#if !defined(__APPLE__)
+    // macOS cannot create the near-4096-byte fixture required by this test.
     RUN_TEST(suite, testKeyRawKeyPathTooLong())
+#endif
     RUN_TEST(suite, testKeyDeleteKeepsRawKeyWhenRetractionFails())
     RUN_TEST(suite, testKeyDeleteRestoresRawKeyWhenSyncFails())
 #endif
