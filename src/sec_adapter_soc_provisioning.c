@@ -770,7 +770,12 @@ Sec_Result store_raw_data(Sec_ProcessorHandle* processorHandle, Sec_StorageLoc l
 
     /*
      * The presence of the raw key file means the key is fully provisioned, so it must never be seen partially
-     * written, even after a crash or power loss. Write and verify a temporary file, then atomically rename it.
+     * written, even after a crash or power loss. Write a temporary file, then atomically rename it.
+     *
+     * The temporary file is not read back to verify it: a read right after the write is served from the page
+     * cache, so it would not show what reached storage, and it would only add another copy of the key in memory.
+     * Durability comes from SecUtils_WriteFile, which fsyncs the file and its directory, and from the directory
+     * fsync after the rename below.
      */
     do {
         if (SecUtils_WriteFile(tmp_file_name, data, data_length) != SEC_RESULT_SUCCESS) {
