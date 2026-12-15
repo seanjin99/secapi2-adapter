@@ -904,7 +904,8 @@ Sec_Result testKeyDeleteRestoresRawKeyWhenSyncFails() {
         SecKey_Delete(ctx.proc(), SEC_OBJECTID_WV_KEY);
         return SEC_RESULT_FAILURE;
     }
-    AppDirModeGuard guard{ctx.proc(), SEC_OBJECTID_WV_KEY, app_dir, st.st_mode & 07777};
+    AppDirModeGuard guard{ctx.proc(), SEC_OBJECTID_WV_KEY, app_dir,
+            static_cast<mode_t>(st.st_mode & 07777)};
 
     // The raw key is renamed away but the rename cannot be made durable: deleting must fail and put it back.
     if (SecKey_Delete(ctx.proc(), SEC_OBJECTID_WV_KEY) == SEC_RESULT_SUCCESS) {
